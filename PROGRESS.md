@@ -74,3 +74,4 @@ Mode: hints only, no direct answers. Check yourself against `ANSWER_KEY.md` only
 ## Session log
 
 - **2026-11-22/23:** Fixed 10 issues across auth, tasks, utils, search, delete and stats cache. Learned: `bool` is an `int`, naive vs aware datetimes, off-by-one in pagination, parameterized queries, cache keys and invalidation. Next target: the cache and jobs tests, then rate limiter.
+- **2026-11-28:** Started `retry` in `app/jobs.py`. Fixed the backoff exponent (`base_delay * 2 ** attempt`, not `(base_delay * 2) ** attempt`). Learned: repeated doubling *is* an exponent; operator precedence of `*` vs `**`; 3 tries have only 2 gaps. Next: skip the sleep after the final attempt (`test_retry_gives_up_without_a_pointless_final_sleep`), then the 3 `JobQueue`/`schedule_reminders` failures, then the rate limiter 429 test.
