@@ -14,7 +14,9 @@ def retry(fn, attempts=3, base_delay=0.1, retry_on=(Exception,), sleep=time.slee
             return fn()
         except retry_on as exc:
             last_error = exc
-            sleep(base_delay * 2 ** attempt)
+            if attempt == attempts - 1:
+                break
+            sleep(base_delay * (2 ** attempt))
     raise last_error
 
 
@@ -23,14 +25,16 @@ class JobQueue:
 
     def __init__(self):
         self._heap = []
+        self._arrival = 0
 
     def enqueue(self, name, fn, priority=0):
-        heapq.heappush(self._heap, (priority, name, fn))
+        heapq.heappush(self._heap, (priority, self._arrival, name, fn))
+        self._arrival += 1
 
     def run_all(self):
         results = []
         while self._heap:
-            _, name, fn = heapq.heappop(self._heap)
+            _, _, name, fn = heapq.heappop(self._heap)
             results.append((name, fn()))
         return results
 
@@ -38,4 +42,4 @@ class JobQueue:
 def schedule_reminders(queue, tasks, notify):
     """Queue one reminder job per task."""
     for task in tasks:
-        queue.enqueue(f"remind:{task['id']}", lambda: notify(task), priority=1)
+        queue.enqueue(f"remind:{task['id']}", lambda task=task: notify(task), priority=1)
