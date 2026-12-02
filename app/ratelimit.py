@@ -16,7 +16,7 @@ class RateLimiter:
         hits = self._hits.setdefault(key, [])
         cutoff = now - self.window
         hits[:] = [t for t in hits if t > cutoff]
-        if len(hits) > self.limit:
+        if len(hits) > self.limit-1: # the length of the hits being equal to self.limits means api request allowed so changed it to self.limits-1
             return False
         hits.append(now)
         return True
